@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TechHub — Интернет-магазин аксессуаров</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0a0a0a; color: #fff; min-height: 100vh; }
+
+  /* NAV */
+  nav { display: flex; align-items: center; justify-content: space-between; padding: 18px 40px; background: rgba(15,15,15,0.97); border-bottom: 1px solid #1e1e1e; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px); }
+  .logo { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+  .logo span { color: #7F77DD; }
+  .nav-links { display: flex; gap: 28px; list-style: none; }
+  .nav-links a { color: #aaa; text-decoration: none; font-size: 14px; transition: color 0.2s; cursor: pointer; }
+  .nav-links a:hover { color: #fff; }
+  .nav-right { display: flex; align-items: center; gap: 16px; }
+  .cart-btn { background: #7F77DD; color: #fff; border: none; padding: 9px 20px; border-radius: 8px; font-size: 14px; cursor: pointer; font-weight: 600; transition: background 0.2s; display: flex; align-items: center; gap: 8px; }
+  .cart-btn:hover { background: #534AB7; }
+  .cart-count { background: #D85A30; color: #fff; border-radius: 50%; width: 20px; height: 20px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+
+  /* HERO */
+  .hero { padding: 90px 40px 80px; display: flex; align-items: center; justify-content: space-between; gap: 40px; max-width: 1200px; margin: 0 auto; }
+  .hero-text h1 { font-size: 58px; font-weight: 800; line-height: 1.08; letter-spacing: -2px; }
+  .hero-text h1 span { color: #7F77DD; }
+  .hero-text p { color: #888; margin-top: 20px; font-size: 17px; line-height: 1.7; max-width: 460px; }
+  .hero-btns { margin-top: 34px; display: flex; gap: 14px; }
+  .btn-primary { background: #7F77DD; color: #fff; border: none; padding: 14px 28px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+  .btn-primary:hover { background: #534AB7; }
+  .btn-secondary { background: transparent; color: #aaa; border: 1px solid #333; padding: 14px 28px; border-radius: 10px; font-size: 15px; cursor: pointer; transition: all 0.2s; font-family: inherit; }
+  .btn-secondary:hover { border-color: #666; color: #fff; }
+  .hero-visual { flex-shrink: 0; width: 360px; height: 300px; background: linear-gradient(135deg, #1a1a2e, #16213e); border-radius: 24px; border: 1px solid #2a2a4a; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+  .hero-emoji { font-size: 90px; text-align: center; line-height: 1; }
+  .hero-badge { position: absolute; top: 20px; right: 20px; background: rgba(127,119,221,0.15); border: 1px solid rgba(127,119,221,0.3); color: #AFA9EC; font-size: 12px; padding: 6px 12px; border-radius: 6px; font-weight: 500; }
+  .hero-label { text-align: center; margin-top: 16px; font-size: 13px; color: #7F77DD; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+
+  /* STATS BAR */
+  .stats-bar { background: #111; border-top: 1px solid #1e1e1e; border-bottom: 1px solid #1e1e1e; }
+  .stats-inner { max-width: 1200px; margin: 0 auto; padding: 24px 40px; display: flex; justify-content: space-around; gap: 20px; }
+  .stat { text-align: center; }
+  .stat-num { font-size: 28px; font-weight: 800; color: #7F77DD; }
+  .stat-label { font-size: 12px; color: #555; margin-top: 4px; }
+
+  /* SECTION */
+  .section { padding: 70px 40px; max-width: 1200px; margin: 0 auto; }
+  .section-title { font-size: 30px; font-weight: 800; margin-bottom: 6px; }
+  .section-sub { color: #555; font-size: 15px; margin-bottom: 32px; }
+
+  /* CATEGORIES */
+  .categories { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 36px; }
+  .cat-chip { padding: 9px 20px; border-radius: 20px; font-size: 13px; cursor: pointer; border: 1px solid #2a2a2a; color: #777; background: transparent; transition: all 0.2s; font-family: inherit; font-weight: 500; }
+  .cat-chip.active, .cat-chip:hover { background: #7F77DD; color: #fff; border-color: #7F77DD; }
+
+  /* PRODUCTS */
+  .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
+  .product-card { background: #111; border: 1px solid #1e1e1e; border-radius: 16px; overflow: hidden; cursor: pointer; transition: transform 0.2s, border-color 0.2s; position: relative; }
+  .product-card:hover { transform: translateY(-5px); border-color: rgba(127,119,221,0.4); }
+  .product-img { height: 190px; display: flex; align-items: center; justify-content: center; font-size: 68px; background: linear-gradient(135deg, #141428, #1e1e38); }
+  .product-badge { position: absolute; top: 12px; left: 12px; font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 5px; }
+  .badge-new { background: #1D9E75; color: #E1F5EE; }
+  .badge-hot { background: #993C1D; color: #FAECE7; }
+  .badge-sale { background: #BA7517; color: #FAEEDA; }
+  .product-info { padding: 18px; }
+  .product-name { font-size: 15px; font-weight: 700; margin-bottom: 5px; }
+  .product-desc { font-size: 12px; color: #555; margin-bottom: 14px; line-height: 1.5; }
+  .product-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .product-price { font-size: 18px; font-weight: 700; }
+  .product-price .old { font-size: 12px; color: #444; text-decoration: line-through; font-weight: 400; display: block; }
+  .add-btn { background: #7F77DD; color: #fff; border: none; width: 38px; height: 38px; border-radius: 9px; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s; flex-shrink: 0; line-height: 1; }
+  .add-btn:hover { background: #534AB7; }
+  .add-btn.added { background: #1D9E75; font-size: 16px; }
+
+  /* BANNER */
+  .banner-wrap { padding: 0 40px 70px; max-width: 1200px; margin: 0 auto; }
+  .banner { background: linear-gradient(135deg, #1a1a3e, #2d1b5c); border: 1px solid #3a2a7a; border-radius: 22px; padding: 52px 52px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .banner h2 { font-size: 34px; font-weight: 800; }
+  .banner h2 span { color: #AFA9EC; }
+  .banner p { color: #888; margin-top: 10px; font-size: 15px; max-width: 400px; line-height: 1.6; }
+  .banner-icon { font-size: 90px; flex-shrink: 0; }
+
+  /* FEATURES */
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+  .feature { background: #111; border: 1px solid #1e1e1e; border-radius: 14px; padding: 26px 22px; }
+  .feature-icon { font-size: 30px; margin-bottom: 14px; }
+  .feature h4 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+  .feature p { font-size: 13px; color: #555; line-height: 1.6; }
+
+  /* CART MODAL */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 999; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: #111; border: 1px solid #2a2a2a; border-radius: 20px; padding: 32px; width: 420px; max-width: 90vw; max-height: 80vh; overflow-y: auto; }
+  .modal h3 { font-size: 20px; font-weight: 700; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+  .modal-close { background: transparent; border: none; color: #666; font-size: 22px; cursor: pointer; line-height: 1; }
+  .modal-close:hover { color: #fff; }
+  .cart-item { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid #1e1e1e; }
+  .cart-item-emoji { font-size: 30px; width: 50px; height: 50px; background: #1a1a35; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .cart-item-name { font-size: 14px; font-weight: 600; }
+  .cart-item-price { font-size: 13px; color: #7F77DD; margin-top: 3px; }
+  .cart-item-remove { margin-left: auto; background: transparent; border: none; color: #444; cursor: pointer; font-size: 16px; }
+  .cart-item-remove:hover { color: #D85A30; }
+  .cart-total { margin-top: 20px; display: flex; justify-content: space-between; align-items: center; }
+  .cart-total span { font-size: 16px; color: #888; }
+  .cart-total strong { font-size: 22px; font-weight: 800; color: #7F77DD; }
+  .checkout-btn { width: 100%; margin-top: 16px; background: #7F77DD; color: #fff; border: none; padding: 16px; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; transition: background 0.2s; font-family: inherit; }
+  .checkout-btn:hover { background: #534AB7; }
+  .empty-cart { text-align: center; padding: 40px 0; color: #555; font-size: 15px; }
+  .empty-cart div { font-size: 50px; margin-bottom: 16px; }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: 30px; right: 30px; background: #1D9E75; color: #fff; padding: 14px 22px; border-radius: 10px; font-size: 14px; font-weight: 600; transform: translateY(80px); opacity: 0; transition: all 0.3s; z-index: 9999; }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* FOOTER */
+  footer { border-top: 1px solid #1a1a1a; padding: 50px 40px 40px; text-align: center; }
+  .footer-logo { font-size: 26px; font-weight: 800; margin-bottom: 14px; }
+  .footer-logo span { color: #7F77DD; }
+  .footer-links { display: flex; justify-content: center; gap: 24px; margin-bottom: 20px; flex-wrap: wrap; }
+  .footer-links a { color: #444; text-decoration: none; font-size: 13px; transition: color 0.2s; }
+  .footer-links a:hover { color: #aaa; }
+  .footer-copy { color: #333; font-size: 13px; line-height: 1.8; }
+
+  @media (max-width: 768px) {
+    nav { padding: 14px 20px; }
+    .nav-links { display: none; }
+    .hero { flex-direction: column; padding: 50px 20px; text-align: center; }
+    .hero-text h1 { font-size: 38px; }
+    .hero-text p { margin: 16px auto 0; }
+    .hero-btns { justify-content: center; flex-wrap: wrap; }
+    .hero-visual { width: 100%; max-width: 340px; }
+    .section, .banner-wrap { padding-left: 20px; padding-right: 20px; }
+    .banner { flex-direction: column; text-align: center; padding: 36px 28px; }
+    .banner h2 { font-size: 26px; }
+    .stats-inner { padding: 20px; gap: 10px; }
+    footer { padding: 40px 20px 30px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVIGATION -->
+<nav>
+  <div class="logo">TECH<span>HUB</span></div>
+  <ul class="nav-links">
+    <li><a href="#products">Каталог</a></li>
+    <li><a href="#products">Новинки</a></li>
+    <li><a href="#banner">Акции</a></li>
+    <li><a href="#about">О нас</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="cart-btn" onclick="openCart()">
+      🛒 Корзина <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-text">
+    <h1>Всё для<br><span>твоих гаджетов</span></h1>
+    <p>Наушники, мыши, клавиатуры, AirPods, чехлы для iPhone — только оригинальные аксессуары по лучшим ценам в Казахстане.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Смотреть каталог</button>
+      <button class="btn-secondary" onclick="filterProducts('sale', document.querySelector('[data-cat=sale]'))">🏷 Акции дня</button>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div>
+      <div class="hero-badge">⚡ Быстрая доставка</div>
+      <div class="hero-emoji">🎧</div>
+      <div class="hero-label">Топ продаж</div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stats-inner">
+    <div class="stat"><div class="stat-num">500+</div><div class="stat-label">Товаров в каталоге</div></div>
+    <div class="stat"><div class="stat-num">12К+</div><div class="stat-label">Довольных клиентов</div></div>
+    <div class="stat"><div class="stat-num">1–2</div><div class="stat-label">Дня доставка</div></div>
+    <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Оригинальные товары</div></div>
+  </div>
+</div>
+
+<!-- PRODUCTS -->
+<div class="section" id="products">
+  <div class="section-title">Каталог товаров</div>
+  <div class="section-sub">Все категории в одном месте</div>
+  <div class="categories">
+    <button class="cat-chip active" onclick="filterProducts('all', this)">Все</button>
+    <button class="cat-chip" onclick="filterProducts('audio', this)">🎧 Аудио</button>
+    <button class="cat-chip" onclick="filterProducts('apple', this)">🍎 Apple</button>
+    <button class="cat-chip" onclick="filterProducts('pc', this)">🖱 ПК-аксессуары</button>
+    <button class="cat-chip" onclick="filterProducts('phone', this)">📱 Для телефона</button>
+    <button class="cat-chip" onclick="filterProducts('charging', this)">🔋 Зарядки</button>
+    <button class="cat-chip" data-cat="sale" onclick="filterProducts('sale', this)">🏷 Акции</button>
+  </div>
+  <div class="products-grid" id="productsGrid"></div>
+</div>
+
+<!-- BANNER -->
+<div class="banner-wrap" id="banner">
+  <div class="banner">
+    <div>
+      <h2>AirPods Pro 2 —<br><span>скидка 15%</span></h2>
+      <p>Только до конца месяца. Шумоподавление нового поколения, до 30 часов автономной работы.</p>
+      <button class="btn-primary" style="margin-top:24px;" onclick="filterProducts('apple', document.querySelectorAll('.cat-chip')[2])">Забрать скидку</button>
+    </div>
+    <div class="banner-icon">🎵</div>
+  </div>
+</div>
+
+<!-- ABOUT / FEATURES -->
+<div class="section" id="about">
+  <div class="section-title">Почему выбирают нас</div>
+  <div class="section-sub">Мы работаем, чтобы вы остались довольны</div>
+  <div class="features">
+    <div class="feature"><div class="feature-icon">🚀</div><h4>Быстрая доставка</h4><p>Доставим в течение 1–2 дней по всему Казахстану. Бесплатно от 15 000 ₸.</p></div>
+    <div class="feature"><div class="feature-icon">✅</div><h4>Оригинальные товары</h4><p>Только сертифицированные продукты от официальных дистрибьюторов.</p></div>
+    <div class="feature"><div class="feature-icon">💳</div><h4>Рассрочка 0%</h4><p>Покупай сейчас, плати потом. Без переплат и комиссий.</p></div>
+    <div class="feature"><div class="feature-icon">🔄</div><h4>Возврат 14 дней</h4><p>Не подошло? Вернём деньги без вопросов и лишних условий.</p></div>
+    <div class="feature"><div class="feature-icon">🛡</div><h4>Гарантия 1 год</h4><p>Официальная гарантия производителя на все товары.</p></div>
+    <div class="feature"><div class="feature-icon">💬</div><h4>Поддержка 24/7</h4><p>Наши менеджеры всегда на связи в WhatsApp и Telegram.</p></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">TECH<span>HUB</span></div>
+  <div class="footer-links">
+    <a href="#">Каталог</a>
+    <a href="#">Доставка</a>
+    <a href="#">Гарантия</a>
+    <a href="#">Возврат</a>
+    <a href="#">О нас</a>
+    <a href="#">Контакты</a>
+  </div>
+  <div class="footer-copy">
+    📞 +7 (727) 000-00-00 &nbsp;|&nbsp; 📧 shop@techhub.kz &nbsp;|&nbsp; 📍 Алматы, пр. Абая 1<br>
+    © 2025 TechHub — Интернет-магазин аксессуаров. Казахстан.
+  </div>
+</footer>
+
+<!-- CART MODAL -->
+<div class="modal-overlay" id="cartModal">
+  <div class="modal">
+    <h3>Корзина <button class="modal-close" onclick="closeCart()">✕</button></h3>
+    <div id="cartItems"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✓ Добавлено в корзину</div>
+
+<script>
+const products = [
+  { id:1, name:'Sony WH-1000XM5', desc:'Лучшее шумоподавление в классе, 30ч батарея', price:'89 990', raw:89990, old:'109 990', emoji:'🎧', cat:'audio', badge:'hot' },
+  { id:2, name:'AirPods Pro 2', desc:'Адаптивное шумоподавление, USB-C, до 30ч', price:'109 990', raw:109990, old:'129 990', emoji:'🎶', cat:'apple', badge:'sale' },
+  { id:3, name:'Apple Magic Mouse', desc:'Беспроводная мышь для Mac, Multi-Touch', price:'34 990', raw:34990, old:'', emoji:'🖱️', cat:'apple', badge:'new' },
+  { id:4, name:'Razer DeathAdder V3', desc:'Игровая мышь 30 000 DPI, оптический сенсор', price:'29 990', raw:29990, old:'39 990', emoji:'🖱️', cat:'pc', badge:'hot' },
+  { id:5, name:'iPhone 15 Pro Чехол', desc:'MagSafe, кевларовое плетение, защита углов', price:'8 990', raw:8990, old:'', emoji:'📱', cat:'phone', badge:'new' },
+  { id:6, name:'Beats Studio Buds+', desc:'Активное шумоподавление, 36ч автономия', price:'49 990', raw:49990, old:'59 990', emoji:'🎵', cat:'audio', badge:'sale' },
+  { id:7, name:'Anker GaN 65W', desc:'Быстрая зарядка 3 в 1, USB-C + USB-A', price:'12 990', raw:12990, old:'', emoji:'⚡', cat:'charging', badge:'new' },
+  { id:8, name:'Logitech MX Keys', desc:'Беспроводная клавиатура, подсветка', price:'54 990', raw:54990, old:'64 990', emoji:'⌨️', cat:'pc', badge:'sale' },
+  { id:9, name:'MagSafe Charger 15W', desc:'Оригинальное зарядное Apple для iPhone', price:'14 990', raw:14990, old:'', emoji:'🔋', cat:'charging', badge:'' },
+  { id:10, name:'AirTag 4 штуки', desc:'Поиск вещей, точность до 10 см', price:'24 990', raw:24990, old:'29 990', emoji:'📡', cat:'apple', badge:'sale' },
+  { id:11, name:'JBL Clip 5', desc:'Водонепроницаемая Bluetooth-колонка IP67', price:'18 990', raw:18990, old:'', emoji:'🔊', cat:'audio', badge:'new' },
+  { id:12, name:'PopSocket MagSafe', desc:'Держатель + беспроводная зарядка 15W', price:'5 990', raw:5990, old:'7 990', emoji:'💫', cat:'phone', badge:'sale' },
+  { id:13, name:'Apple Pencil Pro', desc:'Для iPad Pro и iPad Air, наклон и вращение', price:'69 990', raw:69990, old:'79 990', emoji:'✏️', cat:'apple', badge:'sale' },
+  { id:14, name:'HyperX Cloud Alpha', desc:'Игровые наушники, Hi-Fi звук', price:'39 990', raw:39990, old:'49 990', emoji:'🎮', cat:'audio', badge:'hot' },
+  { id:15, name:'Baseus Power Bank 20000', desc:'Быстрая зарядка 65W, дисплей заряда', price:'19 990', raw:19990, old:'', emoji:'🔌', cat:'charging', badge:'new' },
+  { id:16, name:'Spigen iPhone 15 Pro', desc:'Чехол Ultra Hybrid, прозрачный, MagFit', price:'6 990', raw:6990, old:'', emoji:'🛡️', cat:'phone', badge:'' },
+];
+
+let cart = [];
+let currentFilter = 'all';
+
+const badgeLabels = { hot: '🔥 Хит', new: '✨ Новинка', sale: '🏷 Скидка' };
+
+function renderProducts(filter) {
+  const grid = document.getElementById('productsGrid');
+  const filtered = filter === 'all'
+    ? products
+    : filter === 'sale'
+    ? products.filter(p => p.badge === 'sale')
+    : products.filter(p => p.cat === filter);
+
+  grid.innerHTML = filtered.map(p => `
+    <div class="product-card">
+      <div class="product-img">${p.emoji}</div>
+      ${p.badge ? `<span class="product-badge badge-${p.badge}">${badgeLabels[p.badge]}</span>` : ''}
+      <div class="product-info">
+        <div class="product-name">${p.name}</div>
+        <div class="product-desc">${p.desc}</div>
+        <div class="product-footer">
+          <div class="product-price">
+            ${p.old ? `<span class="old">${p.old} ₸</span>` : ''}
+            ${p.price} ₸
+          </div>
+          <button class="add-btn" id="btn${p.id}" onclick="addToCart(${p.id})">+</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterProducts(cat, el) {
+  document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+  if (el) el.classList.add('active');
+  currentFilter = cat;
+  renderProducts(cat);
+  document.getElementById('products').scrollIntoView({ behavior: 'smooth' });
+}
+
+function addToCart(id) {
+  const product = products.find(p => p.id === id);
+  const existing = cart.find(i => i.id === id);
+  if (existing) {
+    existing.qty++;
+  } else {
+    cart.push({ ...product, qty: 1 });
+  }
+  updateCartCount();
+  const btn = document.getElementById('btn' + id);
+  if (btn) { btn.textContent = '✓'; btn.classList.add('added'); }
+  setTimeout(() => {
+    const b = document.getElementById('btn' + id);
+    if (b) { b.textContent = '+'; b.classList.remove('added'); }
+  }, 1500);
+  showToast('✓ ' + product.name + ' добавлен в корзину');
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(i => i.id !== id);
+  updateCartCount();
+  renderCart();
+}
+
+function updateCartCount() {
+  const total = cart.reduce((s, i) => s + i.qty, 0);
+  document.getElementById('cartCount').textContent = total;
+}
+
+function openCart() {
+  renderCart();
+  document.getElementById('cartModal').classList.add('open');
+}
+
+function closeCart() {
+  document.getElementById('cartModal').classList.remove('open');
+}
+
+function renderCart() {
+  const el = document.getElementById('cartItems');
+  if (cart.length === 0) {
+    el.innerHTML = '<div class="empty-cart"><div>🛒</div>Корзина пуста.<br>Добавьте что-нибудь!</div>';
+    return;
+  }
+  const total = cart.reduce((s, i) => s + i.raw * i.qty, 0);
+  const totalStr = total.toLocaleString('ru-RU');
+  el.innerHTML = cart.map(i => `
+    <div class="cart-item">
+      <div class="cart-item-emoji">${i.emoji}</div>
+      <div>
+        <div class="cart-item-name">${i.name} ${i.qty > 1 ? '× ' + i.qty : ''}</div>
+        <div class="cart-item-price">${i.price} ₸</div>
+      </div>
+      <button class="cart-item-remove" onclick="removeFromCart(${i.id})">✕</button>
+    </div>
+  `).join('') + `
+    <div class="cart-total"><span>Итого:</span><strong>${totalStr} ₸</strong></div>
+    <button class="checkout-btn" onclick="checkout()">Оформить заказ →</button>
+  `;
+}
+
+function checkout() {
+  closeCart();
+  cart = [];
+  updateCartCount();
+  showToast('🎉 Заказ оформлен! Мы свяжемся с вами.');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+document.getElementById('cartModal').addEventListener('click', function(e) {
+  if (e.target === this) closeCart();
+});
+
+renderProducts('all');
+</script>
+</body>
+</html>
